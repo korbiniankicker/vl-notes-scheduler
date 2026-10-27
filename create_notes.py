@@ -29,6 +29,13 @@ def create_note(vault, lecture, today):
     folder = Path(vault).expanduser() / lecture["folder"]
     folder.mkdir(parents=True, exist_ok=True)
     note_path = folder / f"{today.isoformat()} {name}.md"
+
+    try:
+        note_path.touch(exist_ok=False)
+    except FileExistsError:
+        log.info("note already exists, skipping: %s", note_path)
+        return
+
     log.info("created %s", note_path)
 
 
@@ -45,12 +52,12 @@ def main():
         log.error("invalid JSON in %s: %s", CONFIG, e)
         return 1
 
-    had_errors = False
     vault = data.get("vault")
     if not vault:
         log.error("json not formatted correctly, missing vault path: %r", data)
-        had_errors = True
+        return 1
 
+    had_errors = False
     for lecture in data.get("lectures", []):
         try:
             if is_lecture_day(lecture, today):
@@ -63,4 +70,4 @@ def main():
 
 
 if __name__ == "__main__":
-    sys.exit(main())    
+    sys.exit(main())
