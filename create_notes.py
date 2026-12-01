@@ -26,7 +26,7 @@ def is_lecture_day(lecture, today):
 
 def create_note(vault, lecture, today):
     name = lecture["name"]
-    folder = Path(vault).expanduser() / lecture["folder"]
+    folder = Path(vault).expanduser() / lecture["folder"] / "Notes"
     folder.mkdir(parents=True, exist_ok=True)
     note_path = folder / f"{today.isoformat()} {name}.md"
 
